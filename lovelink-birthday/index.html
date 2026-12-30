@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday To You - Love Link</title>
+
+    <meta name="description" content="Một món quà đầy yêu thương đang chờ bạn khám phá! Nhấn để xem lời chúc đặc biệt!">
+    <meta property="og:title" content="Happy Birthday To You🎁">
+    <meta property="og:description" content="Một món quà đầy yêu thương đang chờ bạn khám phá! Nhấn để xem lời chúc đặc biệt!">
+    <meta property="og:image" content="https://lovelink.art/images/logo.png">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Happy Birthday To You 🎁">
+    <meta name="twitter:description" content="Một món quà đầy yêu thương đang chờ bạn khám phá! Nhấn để xem lời chúc đặc biệt!">
+    <meta name="twitter:image" content="https://lovelink.art/images/logo.png">
+
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="enter-screen.css">
+</head>
+
+<body>
+
+    <!-- ══ ENTER SCREEN HTML ════════════════════════════════════ -->
+    <div id="enter-screen">
+        <div id="es-stars"></div>
+        <div id="es-particles"></div>
+        <div id="es-content">
+            <div id="es-icon">🎁</div>
+            <div id="es-title">Happy Birthday</div>
+            <div id="es-sub"> </div>
+            <button id="es-btn">
+                <span id="es-btn-ring"></span>
+                <span id="es-btn-icon">✦</span>
+                <span id="es-btn-text">Chạm để bắt đầu</span>
+            </button>
+            <div id="es-hint">Touch to begin · A gift for you ✨</div>
+        </div>
+    </div>
+
+
+    <!-- ══ BLOCK AUTO-START ══════════════════════════════════════
+         Chặn loading UI & auto-start — enter screen kiểm soát
+    ════════════════════════════════════════════════════════════ -->
+    <script>
+    (function () {
+        window.__ES_BLOCK = true;
+        window.__ES_READY = false; // true khi scripts đã load xong & init
+        // Chặn loading UI
+        window.createLoadingUI = function () { return { style:{} }; };
+        window.removeLoadingUI = function () {};
+    })();
+    </script>
+
+    <button id="langSwitchBtn" style="display:none;top:20px;right:150px;z-index:10000004;padding:8px 16px;border-radius:8px;background:#fff;color:#222;border:1px solid #dadce0;cursor:pointer;">EN/VI</button>
+
+
+    <canvas id="matrix-rain" style="display:none;"></canvas>
+    <canvas style="position:absolute;width:100%;height:100%;z-index:9999;display:none;" class="canvas"></canvas>
+    <div class="overlay">
+        <div class="stars-container" id="starsContainer"></div>
+        <img id="gift-image" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10000;max-width:min(80%,55vh);max-height:min(80%,55vh);object-fit:contain;"/>
+        <div class="content-display" id="contentDisplay"><p id="contentText"></p></div>
+        <div class="wish-stage" id="wishStage"></div>
+        <div class="firework-container" id="fireworkContainer"></div>
+        <div class="book-container"><div class="book" id="book"></div></div>
+        <button class="music-control" id="musicControl" title="Play/Pause Music">▶</button>
+        <button class="settings-button" id="settingsButton" title="Settings" style="display:none;">⚙</button>
+        <div id="settingsHint" class="settings-hint">
+            <div class="hint-text" data-i18n="settingsHint" style="display:none;">ấn vào đây để setting theo ý muốn</div>
+        </div>
+
+        <div id="settingsModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 data-i18n="settings">⚙️ Cài Đặt Trang Web</h2>
+                    <span class="close">×</span>
+                </div>
+                <div class="modal-body">
+                    <div class="settings-section">
+                        <h3 data-i18n="music">🎵 Cài Đặt Âm Thanh</h3>
+                        <div class="form-group">
+                            <label for="backgroundMusic" data-i18n="backgroundMusic">Nhạc Nền:</label>
+                            <div class="music-select-row">
+                                <select id="backgroundMusic"><option value="" disabled selected>Đang tải danh sách nhạc...</option></select>
+                                <button type="button" id="musicPreviewButton" class="music-preview-btn">▶ Nghe thử</button>
+                            </div>
+                            <span id="musicPreviewStatus" class="music-preview-status">Chọn bài nhạc rồi nhấn "Nghe thử"</span>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3 data-i18n="countdown">⏰ Cài Đặt Thời Gian</h3>
+                        <div class="form-group">
+                            <label for="countdownTime" data-i18n="countdownTime">Thời Gian Đếm Ngược:</label>
+                            <select id="countdownTime">
+                                <option value="3" data-i18n="sec3">3 giây</option>
+                                <option value="5" data-i18n="sec5">5 giây</option>
+                                <option value="10" data-i18n="sec10">10 giây</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3 data-i18n="matrix">🌧️ Cài Đặt Hiệu Ứng Mưa Chữ</h3>
+                        <div class="form-group">
+                            <label for="matrixText" data-i18n="matrixText">chữ chính mưa chữ:</label>
+                            <input type="text" id="matrixText" placeholder="Nhập chữ cho hiệu ứng mưa chữ" data-i18n-placeholder="matrixText">
+                        </div>
+                        <div class="form-group">
+                            <label for="matrixColor1" data-i18n="matrixColor1">Màu mưa chữ 1:</label>
+                            <input type="color" id="matrixColor1" value="#ff69b4">
+                        </div>
+                        <div class="form-group">
+                            <label for="matrixColor2" data-i18n="matrixColor2">Màu mưa chữ 2:</label>
+                            <input type="color" id="matrixColor2" value="#ff1493">
+                        </div>
+                    </div>
+                    <div class="settings-section" id="sequenceSection">
+                        <h3 data-i18n="sequence">Cài Đặt chữ chính</h3>
+                        <div class="form-group">
+                            <label for="sequenceText" data-i18n="sequenceText">Nội Dung chữ chính:</label>
+                            <input type="text" id="sequenceText" placeholder="Ví dụ: CHÚC|MỪNG|SINH|NHẬT|..." data-i18n-placeholder="sequenceText">
+                            <small data-i18n="noteSequence" style="color:#888;display:block;margin-top:4px;">lưu ý: hãy ngăn cách bằng dấu |</small>
+                        </div>
+                        <div class="form-group" id="sequenceColorSection">
+                            <label for="sequenceColor" data-i18n="sequenceColor">Màu chữ chính:</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <input type="color" id="sequenceColor" value="#ff69b4">
+                                <span id="sequenceColorPreview" style="display:inline-block;width:28px;height:28px;border-radius:50%;border:1px solid #ccc;background:#ff69b4;"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3 data-i18n="gift">Cài Đặt Hình Động</h3>
+                        <div class="form-group">
+                            <label for="giftImage" data-i18n="giftImage">Hình Động (tùy chọn):</label>
+                            <select id="giftImage"><option value="" data-i18n="noGif">Không có</option></select>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3 data-i18n="colorTheme">Chọn màu:</h3>
+                        <div id="colorThemeOptions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;"></div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group">
+                            <label for="enableBook" data-i18n="enableBook">Hiển thị sách:</label>
+                            <select id="enableBook">
+                                <option value="true" data-i18n="on">Bật</option>
+                                <option value="false" data-i18n="off">Tắt</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="settings-section" id="bookSettingsSection">
+                        <h3 data-i18n="book">📖 Cài Đặt Trang Sách</h3>
+                        <div id="pageConfigs"></div>
+                        <div class="form-group">
+                            <label for="enableHeart" data-i18n="enableHeart">Hiển thị hiệu ứng trái tim:</label>
+                            <select id="enableHeart">
+                                <option value="true" data-i18n="on">Bật</option>
+                                <option value="false" data-i18n="off">Tắt</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="isSave" data-i18n="isSave">Lưu QR vĩnh viễn:</label>
+                        <input type="checkbox" id="isSave" style="margin-left:10px;">
+                        <span style="margin-left:5px;font-size:12px;color:#666;" data-i18n="saveForeverPrice">(Thêm 20.000đ)</span>
+                    </div>
+                    <div class="settings-p" style="margin-bottom:12px;background:#fff8e1;color:#b26a00;border-radius:7px;padding:10px 14px;font-size:15px;box-shadow:0 1px 6px rgba(0,0,0,0.04);">
+                        <div class="settings-p" style="margin-bottom:4px;">⏳ Hạn sử dụng là <b id="expireDate">30 ngày</b></div>
+                        <div data-i18n="followNote" class="settings-p">🥰 Hãy <a href="https://www.tiktok.com/@iamtritoan?is_from_webapp=1&sender_device=pc" target="_blank" style="color:#ff0050;font-weight:bold;text-decoration:underline;">follow mình</a> để cập nhật những website mới nhất!</div>
+                        <div class="settings-p" data-i18n="notVietnamWarning">⚠️ Nếu bạn không phải người Việt Nam, hãy nhắn tin qua TikTok <a href="https://www.tiktok.com/@iamtritoan?is_from_webapp=1&sender_device=pc" target="_blank" style="color:#ff0050;font-weight:bold;text-decoration:underline;">@iamtritoan</a> để được hỗ trợ.</div>
+                    </div>
+                    <button id="applySettings" class="apply-settings-btn" data-i18n="apply">🎉 Áp Dụng Cài Đặt</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nhạc mặc định = love_link/themes/birthday.js songs[0] (đồng bộ DEFAULT_MUSIC trong settings.js) -->
+        <audio id="birthdayAudio" src="audio/music.mp3" loop preload="auto"></audio>
+
+        <div id="orientation-lock">
+            <div class="phone-icon">
+                <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" width="80" height="80">
+                    <rect x="28" y="8" width="24" height="40" rx="3" stroke="rgba(255,105,180,0.9)" stroke-width="1.5"/>
+                    <line x1="28" y1="14" x2="52" y2="14" stroke="rgba(255,105,180,0.6)" stroke-width="1"/>
+                    <line x1="28" y1="42" x2="52" y2="42" stroke="rgba(255,105,180,0.6)" stroke-width="1"/>
+                    <circle cx="40" cy="44.5" r="1.5" fill="rgba(255,105,180,0.8)"/>
+                    <path d="M18 38 Q10 28 18 18" stroke="rgba(255,182,223,0.8)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                    <path d="M15 16 L18 18 L21 15" stroke="rgba(255,182,223,0.8)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M62 18 Q70 28 62 38" stroke="rgba(255,182,223,0.8)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                    <path d="M65 40 L62 38 L59 41" stroke="rgba(255,182,223,0.8)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div style="color:#ffb3de;font-family:'Dancing Script',cursive;font-size:1.3rem;margin-top:16px;text-shadow:0 0 12px rgba(255,105,180,0.5);">Xoay ngang màn hình</div>
+            <div style="color:rgba(255,175,215,0.4);font-size:0.75rem;letter-spacing:0.12em;margin-top:8px;">Rotate to landscape</div>
+        </div>
+
+
+
+
+    <script src="boot.js"></script>
+    <script src="enter-screen.js"></script>
+</body>
+
+</html>
